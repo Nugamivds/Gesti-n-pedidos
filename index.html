@@ -4,36 +4,98 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <title>Mis Pedidos</title>
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>📋 Mis Pedidos</title>
     <style>
-        * { box-sizing: border-box; font-family: sans-serif; }
-        body { margin: 0; padding: 16px; background: #f4f4f4; }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; padding: 0; }
+        body { 
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+            min-height: 100vh;
+            padding: 16px;
+        }
         .container { max-width: 500px; margin: 0 auto; }
-        h1 { text-align: center; color: #222; }
-        form { background: white; padding: 16px; border-radius: 12px; margin-bottom: 20px; }
-        input, textarea, select { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; }
-        button { width: 100%; padding: 12px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 16px; }
-        .pedido { background: white; padding: 12px; border-radius: 10px; margin: 10px 0; }
-        .pendiente { border-left: 4px solid #ef4444; }
-        .progreso { border-left: 4px solid #f59e0b; }
-        .terminado { border-left: 4px solid #22c55e; }
+        h1 { text-align: center; color: white; padding: 20px 0; font-size: 28px; text-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        
+        .card { 
+            background: rgba(255,255,255,0.95); 
+            padding: 20px; 
+            border-radius: 20px; 
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        input, textarea, select { 
+            width: 100%; 
+            padding: 14px; 
+            margin: 8px 0; 
+            border: 2px solid #e5e7eb; 
+            border-radius: 12px;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.2);
+        }
+        
+        button { 
+            width: 100%; 
+            padding: 14px; 
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white; 
+            border: none; 
+            border-radius: 12px; 
+            font-size: 17px; 
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:active { transform: scale(0.97); }
+        
+        .pedido { 
+            padding: 16px; 
+            border-radius: 14px; 
+            margin: 10px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            animation: aparecer 0.3s ease-out;
+        }
+        @keyframes aparecer { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .pendiente { background: #fef2f2; border-left: 5px solid #ef4444; }
+        .progreso { background: #fffbeb; border-left: 5px solid #f59e0b; }
+        .terminado { background: #f0fdf4; border-left: 5px solid #22c55e; }
+        
+        .etiqueta { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-top: 6px; }
+        .pendiente .etiqueta { background: #fecaca; color: #dc2626; }
+        .progreso .etiqueta { background: #fde68a; color: #d97706; }
+        .terminado .etiqueta { background: #bbf7d0; color: #16a34a; }
+        
+        .acciones { margin-top: 10px; display: flex; gap: 8px; }
+        .btn-chico { padding: 6px 12px; font-size: 13px; width: auto; border-radius: 8px; }
+        .btn-terminar { background: #22c55e; }
+        .btn-borrar { background: #f87171; }
+        
+        .vacio { text-align: center; color: #6b7280; padding: 30px; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>📋 Mis Pedidos</h1>
+        <h1>✨ Mis Pedidos</h1>
 
-        <form id="formPedido">
-            <input type="text" id="cliente" placeholder="Nombre del cliente" required>
-            <textarea id="descripcion" placeholder="Descripción del trabajo" required></textarea>
-            <select id="estado">
-                <option value="pendiente">Pendiente</option>
-                <option value="progreso">En progreso</option>
-                <option value="terminado">Terminado</option>
-            </select>
-            <button type="submit">➕ Agregar Pedido</button>
-        </form>
+        <div class="card">
+            <form id="formPedido">
+                <input type="text" id="cliente" placeholder="👤 Nombre del cliente" required>
+                <textarea id="descripcion" placeholder="📝 Descripción del trabajo" rows="3" required></textarea>
+                <select id="estado">
+                    <option value="pendiente">🔴 Pendiente</option>
+                    <option value="progreso">🟡 En progreso</option>
+                    <option value="terminado">🟢 Terminado</option>
+                </select>
+                <button type="submit">💾 Guardar Pedido</button>
+            </form>
+        </div>
 
         <div id="listaPedidos"></div>
     </div>
@@ -41,18 +103,53 @@
     <script>
         let pedidos = JSON.parse(localStorage.getItem('pedidos')) || [];
 
+        function guardar() {
+            localStorage.setItem('pedidos', JSON.stringify(pedidos));
+        }
+
         function renderizar() {
             const lista = document.getElementById('listaPedidos');
+            if (pedidos.length === 0) {
+                lista.innerHTML = '<div class="card vacio"><p>📭 No hay pedidos todavía. ¡Agrega el primero arriba!</p></div>';
+                return;
+            }
             lista.innerHTML = '';
             pedidos.forEach((p, i) => {
                 lista.innerHTML += `
-                    <div class="pedido ${p.estado}">
-                        <strong>${p.cliente}</strong><br>
-                        ${p.descripcion}<br>
-                        <small>${p.fecha}</small>
+                    <div class="card pedido ${p.estado}">
+                        <strong style="font-size: 17px;">👤 ${p.cliente}</strong><br>
+                        <p style="margin: 8px 0; color: #374151;">${p.descripcion}</p>
+                        <span class="etiqueta">${
+                            p.estado === 'pendiente' ? '🔴 Pendiente' :
+                            p.estado === 'progreso' ? '🟡 En progreso' : '🟢 Terminado'
+                        }</span><br>
+                        <small style="color: #6b7280;">🕐 ${p.fecha}</small>
+                        <div class="acciones">
+                            ${p.estado !== 'terminado' 
+                                ? `<button class="btn-chico btn-terminar" onclick="cambiarEstado(${i}, 'terminado')">✓ Terminar</button>` 
+                                : ''}
+                            ${p.estado === 'pendiente' 
+                                ? `<button class="btn-chico btn-terminar" onclick="cambiarEstado(${i}, 'progreso')">▶ En progreso</button>` 
+                                : ''}
+                            <button class="btn-chico btn-borrar" onclick="borrarPedido(${i})">🗑️ Borrar</button>
+                        </div>
                     </div>
                 `;
             });
+        }
+
+        function cambiarEstado(index, nuevoEstado) {
+            pedidos[index].estado = nuevoEstado;
+            guardar();
+            renderizar();
+        }
+
+        function borrarPedido(index) {
+            if (confirm('¿Eliminar este pedido?')) {
+                pedidos.splice(index, 1);
+                guardar();
+                renderizar();
+            }
         }
 
         document.getElementById('formPedido').addEventListener('submit', e => {
@@ -61,15 +158,31 @@
                 cliente: document.getElementById('cliente').value,
                 descripcion: document.getElementById('descripcion').value,
                 estado: document.getElementById('estado').value,
-                fecha: new Date().toLocaleString()
+                fecha: new Date().toLocaleString('es-AR')
             };
             pedidos.unshift(nuevo);
-            localStorage.setItem('pedidos', JSON.stringify(pedidos));
-            document.getElementById('formPedido').reset();
+            guardar();
             renderizar();
+            document.getElementById('formPedido').reset();
+            
+            // 🎉 Confirmación visual
+            const btn = e.target.querySelector('button');
+            btn.textContent = '✅ ¡Guardado!';
+            setTimeout(() => btn.textContent = '💾 Guardar Pedido', 1500);
         });
 
         renderizar();
+
+        // 📋 Leer desde Notas / Compartir (para el atajo de Siri)
+        window.addEventListener('load', () => {
+            const params = new URLSearchParams(window.location.search);
+            const cliente = params.get('cliente');
+            const desc = params.get('descripcion');
+            if (cliente) document.getElementById('cliente').value = cliente;
+            if (desc) document.getElementById('descripcion').value = desc;
+            // Limpiar URL para que no se repita
+            history.replaceState({}, document.title, window.location.pathname);
+        });
     </script>
 </body>
 </html>
