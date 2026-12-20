@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>📋 Mis Pedidos</title>
+    <title>✨ Mis Pedidos</title>
     <style>
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; padding: 0; }
         body { 
@@ -13,7 +13,7 @@
             min-height: 100vh;
             padding: 16px;
         }
-        .container { max-width: 500px; margin: 0 auto; }
+        .container { max-width: 520px; margin: 0 auto; }
         h1 { text-align: center; color: white; padding: 20px 0; font-size: 28px; text-shadow: 0 2px 4px rgba(0,0,0,0.1); }
         
         .card { 
@@ -66,18 +66,27 @@
         .pendiente { background: #fef2f2; border-left: 5px solid #ef4444; }
         .progreso { background: #fffbeb; border-left: 5px solid #f59e0b; }
         .terminado { background: #f0fdf4; border-left: 5px solid #22c55e; }
+        .cerca { box-shadow: 0 0 0 2px #f59e0b; }
+        .vencido { box-shadow: 0 0 0 2px #ef4444; }
         
         .etiqueta { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-top: 6px; }
         .pendiente .etiqueta { background: #fecaca; color: #dc2626; }
         .progreso .etiqueta { background: #fde68a; color: #d97706; }
         .terminado .etiqueta { background: #bbf7d0; color: #16a34a; }
         
-        .acciones { margin-top: 10px; display: flex; gap: 8px; }
+        .acciones { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
         .btn-chico { padding: 6px 12px; font-size: 13px; width: auto; border-radius: 8px; }
         .btn-terminar { background: #22c55e; }
         .btn-borrar { background: #f87171; }
+        .btn-recordar { background: #6366f1; }
         
         .vacio { text-align: center; color: #6b7280; padding: 30px; }
+        .precio { font-size: 18px; font-weight: bold; color: #16a34a; margin-top: 4px; }
+        .fecha-limite { font-size: 14px; color: #4b5563; margin-top: 4px; }
+        .alerta-vencido { color: #ef4444; font-weight: 600; }
+        .alerta-cerca { color: #d97706; font-weight: 600; }
+        
+        .nota-permisos { font-size: 13px; color: #6b7280; margin-top: 10px; padding: 10px; background: #eef2ff; border-radius: 10px; }
     </style>
 </head>
 <body>
@@ -87,13 +96,18 @@
         <div class="card">
             <form id="formPedido">
                 <input type="text" id="cliente" placeholder="👤 Nombre del cliente" required>
-                <textarea id="descripcion" placeholder="📝 Descripción del trabajo" rows="3" required></textarea>
+                <textarea id="descripcion" placeholder="📝 Descripción del trabajo" rows="2" required></textarea>
+                <input type="number" id="precio" placeholder="💰 Precio ($)" step="0.01" min="0">
+                <input type="datetime-local" id="fechaLimite">
                 <select id="estado">
                     <option value="pendiente">🔴 Pendiente</option>
                     <option value="progreso">🟡 En progreso</option>
                     <option value="terminado">🟢 Terminado</option>
                 </select>
                 <button type="submit">💾 Guardar Pedido</button>
+                <div class="nota-permisos">
+                    ⓘ <strong>Para notificaciones:</strong> la primera vez que entres, acepta permitir notificaciones cuando el navegador te lo pregunte.
+                </div>
             </form>
         </div>
 
@@ -102,9 +116,79 @@
 
     <script>
         let pedidos = JSON.parse(localStorage.getItem('pedidos')) || [];
+        let notifPermitidas = false;
+
+        // 🛎️ Pedir permiso para notificaciones
+        async function pedirPermisoNotificaciones() {
+            if ('Notification' in window) {
+                const permiso = await Notification.requestPermission();
+                notifPermitidas = permiso === 'granted';
+                if (notifPermitidas) console.log('✅ Notificaciones activadas');
+            }
+        }
+
+        // 📅 Calcular días restantes
+        function diasRestantes(fechaStr) {
+            if (!fechaStr) return null;
+            const hoy = new Date();
+            const limite = new Date(fechaStr);
+            const msPorDia = 24 * 60 * 60 * 1000;
+            return Math.ceil((limite - hoy) / msPorDia);
+        }
+
+        // 🛎️ Enviar notificación
+        function notificar(titulo, cuerpo) {
+            if (notifPermitidas) {
+                new Notification(titulo, {
+                    body: cuerpo,
+                    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">📋</text></svg>',
+                    tag: 'pedido-recordatorio'
+                });
+            }
+        }
+
+        // 🔔 Verificar fechas límite y enviar alertas
+        function verificarFechas() {
+            const hoy = new Date();
+            pedidos.forEach(p => {
+                if (!p.fechaLimite || p.estado === 'terminado') return;
+                
+                const dias = diasRestantes(p.fechaLimite);
+                const ultimaAlerta = parseInt(localStorage.getItem(`alerta_${p.id}`) || '0');
+                const hoyFecha = hoy.toDateString();
+                
+                // Vence hoy
+                if (dias <= 0 && ultimaAlerta !== 0) {
+                    notificar('⚠️ ¡PEDIDO VENCE HOY!', `${p.cliente} - ${p.descripcion}`);
+                    localStorage.setItem(`alerta_${p.id}`, '0');
+                }
+                // Vence en 1 día
+                else if (dias === 1 && ultimaAlerta !== 1) {
+                    notificar('⏰ Mañana vence un pedido', `${p.cliente} - ¡Queda 1 día!`);
+                    localStorage.setItem(`alerta_${p.id}`, '1');
+                }
+                // Vence en 3 días
+                else if (dias === 3 && ultimaAlerta !== 3) {
+                    notificar('📅 Vence en 3 días', `${p.cliente} - Planifícalo con tiempo`);
+                    localStorage.setItem(`alerta_${p.id}`, '3');
+                }
+            });
+        }
 
         function guardar() {
             localStorage.setItem('pedidos', JSON.stringify(pedidos));
+        }
+
+        function formatearFecha(fechaStr) {
+            if (!fechaStr) return 'Sin fecha límite';
+            const fecha = new Date(fechaStr);
+            return fecha.toLocaleString('es-AR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
         }
 
         function renderizar() {
@@ -115,18 +199,43 @@
             }
             lista.innerHTML = '';
             pedidos.forEach((p, i) => {
+                const dias = diasRestantes(p.fechaLimite);
+                let claseExtra = '';
+                let textoFecha = '';
+                
+                if (p.fechaLimite && p.estado !== 'terminado') {
+                    if (dias < 0) {
+                        claseExtra = 'vencido';
+                        textoFecha = `<span class="alerta-vencido">⚠️ ¡VENCÍDO HACE ${Math.abs(dias)} DÍAS!</span>`;
+                    } else if (dias === 0) {
+                        claseExtra = 'vencido';
+                        textoFecha = `<span class="alerta-vencido">🔴 ¡VENCE HOY!</span>`;
+                    } else if (dias === 1) {
+                        claseExtra = 'cerca';
+                        textoFecha = `<span class="alerta-cerca">🟡 ¡Vence MAÑANA!</span>`;
+                    } else if (dias <= 3) {
+                        claseExtra = 'cerca';
+                        textoFecha = `<span class="alerta-cerca">🟡 Vence en ${dias} días</span>`;
+                    } else {
+                        textoFecha = `📅 Vence en ${dias} días`;
+                    }
+                }
+                
                 lista.innerHTML += `
-                    <div class="card pedido ${p.estado}">
+                    <div class="card pedido ${p.estado} ${claseExtra}">
                         <strong style="font-size: 17px;">👤 ${p.cliente}</strong><br>
-                        <p style="margin: 8px 0; color: #374151;">${p.descripcion}</p>
+                        <p style="margin: 6px 0; color: #374151;">${p.descripcion}</p>
+                        ${p.precio ? `<div class="precio">💰 $${parseFloat(p.precio).toFixed(2)}</div>` : ''}
+                        <div class="fecha-limite">📅 ${formatearFecha(p.fechaLimite)}</div>
+                        ${textoFecha ? `<div style="margin-top: 4px;">${textoFecha}</div>` : ''}
                         <span class="etiqueta">${
                             p.estado === 'pendiente' ? '🔴 Pendiente' :
                             p.estado === 'progreso' ? '🟡 En progreso' : '🟢 Terminado'
                         }</span><br>
-                        <small style="color: #6b7280;">🕐 ${p.fecha}</small>
+                        <small style="color: #6b7280; margin-top: 4px; display: block;">🕐 Creado: ${p.fecha}</small>
                         <div class="acciones">
                             ${p.estado !== 'terminado' 
-                                ? `<button class="btn-chico btn-terminar" onclick="cambiarEstado(${i}, 'terminado')">✓ Terminar</button>` 
+                                ? `<button class="btn-chico btn-terminar" onclick="cambiarEstado(${i}, 'terminado')">✓ Terminado</button>` 
                                 : ''}
                             ${p.estado === 'pendiente' 
                                 ? `<button class="btn-chico btn-terminar" onclick="cambiarEstado(${i}, 'progreso')">▶ En progreso</button>` 
@@ -146,6 +255,7 @@
 
         function borrarPedido(index) {
             if (confirm('¿Eliminar este pedido?')) {
+                if (pedidos[index].id) localStorage.removeItem(`alerta_${pedidos[index].id}`);
                 pedidos.splice(index, 1);
                 guardar();
                 renderizar();
@@ -154,9 +264,13 @@
 
         document.getElementById('formPedido').addEventListener('submit', e => {
             e.preventDefault();
+            const id = Date.now();
             const nuevo = {
+                id: id,
                 cliente: document.getElementById('cliente').value,
                 descripcion: document.getElementById('descripcion').value,
+                precio: document.getElementById('precio').value || null,
+                fechaLimite: document.getElementById('fechaLimite').value || null,
                 estado: document.getElementById('estado').value,
                 fecha: new Date().toLocaleString('es-AR')
             };
@@ -169,19 +283,28 @@
             const btn = e.target.querySelector('button');
             btn.textContent = '✅ ¡Guardado!';
             setTimeout(() => btn.textContent = '💾 Guardar Pedido', 1500);
+            
+            // 🔔 Notificación de confirmación
+            notificar('✅ Pedido Agendado', `${nuevo.cliente} guardado correctamente`);
         });
 
-        renderizar();
-
-        // 📋 Leer desde Notas / Compartir (para el atajo de Siri)
+        // 📋 Leer desde Notas / Siri
         window.addEventListener('load', () => {
             const params = new URLSearchParams(window.location.search);
             const cliente = params.get('cliente');
             const desc = params.get('descripcion');
+            const precio = params.get('precio');
+            const fecha = params.get('fecha');
             if (cliente) document.getElementById('cliente').value = cliente;
             if (desc) document.getElementById('descripcion').value = desc;
-            // Limpiar URL para que no se repita
+            if (precio) document.getElementById('precio').value = precio;
+            if (fecha) document.getElementById('fechaLimite').value = fecha;
             history.replaceState({}, document.title, window.location.pathname);
+            
+            pedirPermisoNotificaciones();
+            renderizar();
+            verificarFechas();
+            setInterval(verificarFechas, 60 * 60 * 1000); // Revisar cada hora
         });
     </script>
 </body>
