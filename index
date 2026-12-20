@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <title>Mis Pedidos</title>
+    <style>
+        * { box-sizing: border-box; font-family: sans-serif; }
+        body { margin: 0; padding: 16px; background: #f4f4f4; }
+        .container { max-width: 500px; margin: 0 auto; }
+        h1 { text-align: center; color: #222; }
+        form { background: white; padding: 16px; border-radius: 12px; margin-bottom: 20px; }
+        input, textarea, select { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; }
+        button { width: 100%; padding: 12px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 16px; }
+        .pedido { background: white; padding: 12px; border-radius: 10px; margin: 10px 0; }
+        .pendiente { border-left: 4px solid #ef4444; }
+        .progreso { border-left: 4px solid #f59e0b; }
+        .terminado { border-left: 4px solid #22c55e; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Mis Pedidos</h1>
+
+        <form id="formPedido">
+            <input type="text" id="cliente" placeholder="Nombre del cliente" required>
+            <textarea id="descripcion" placeholder="Descripción del trabajo" required></textarea>
+            <select id="estado">
+                <option value="pendiente">Pendiente</option>
+                <option value="progreso">En progreso</option>
+                <option value="terminado">Terminado</option>
+            </select>
+            <button type="submit">➕ Agregar Pedido</button>
+        </form>
+
+        <div id="listaPedidos"></div>
+    </div>
+
+    <script>
+        let pedidos = JSON.parse(localStorage.getItem('pedidos')) || [];
+
+        function renderizar() {
+            const lista = document.getElementById('listaPedidos');
+            lista.innerHTML = '';
+            pedidos.forEach((p, i) => {
+                lista.innerHTML += `
+                    <div class="pedido ${p.estado}">
+                        <strong>${p.cliente}</strong><br>
+                        ${p.descripcion}<br>
+                        <small>${p.fecha}</small>
+                    </div>
+                `;
+            });
+        }
+
+        document.getElementById('formPedido').addEventListener('submit', e => {
+            e.preventDefault();
+            const nuevo = {
+                cliente: document.getElementById('cliente').value,
+                descripcion: document.getElementById('descripcion').value,
+                estado: document.getElementById('estado').value,
+                fecha: new Date().toLocaleString()
+            };
+            pedidos.unshift(nuevo);
+            localStorage.setItem('pedidos', JSON.stringify(pedidos));
+            document.getElementById('formPedido').reset();
+            renderizar();
+        });
+
+        renderizar();
+    </script>
+</body>
+</html>
