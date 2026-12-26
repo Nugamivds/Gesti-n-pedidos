@@ -3,145 +3,258 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mis Pedidos</title>
+<title>Mis Pedidos + Cartera</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
+
   body {
     font-family: system-ui, sans-serif;
-    background: linear-gradient(135deg, #667eea, #764ba2);
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 50%, #4facfe 100%);
     min-height: 100vh;
     padding: 16px;
     color: #222;
   }
-  .container { max-width: 950px; margin: 0 auto; }
+
+  .container { max-width: 1000px; margin: 0 auto; }
+
   h1 {
     color: white;
     text-align: center;
     margin-bottom: 20px;
-    font-size: 28px;
+    font-size: 30px;
+    text-shadow: 0 3px 10px rgba(0,0,0,.2);
   }
+
+  h2 { margin-bottom: 14px; }
+
   .card {
-    background: white;
-    border-radius: 18px;
-    padding: 20px;
-    box-shadow: 0 10px 30px rgba(0,0,0,.15);
-    margin-bottom: 20px;
+    background: rgba(255,255,255,.95);
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: 0 15px 40px rgba(0,0,0,.18);
+    margin-bottom: 22px;
   }
-  .form { display: grid; gap: 12px; }
-  input, button, select {
-    padding: 14px;
+
+  .form {
+    display: grid;
+    gap: 12px;
+  }
+
+  input, button {
+    padding: 15px;
     border: none;
-    border-radius: 12px;
+    border-radius: 14px;
     font-size: 16px;
   }
-  input, select { background: #f1f3f9; }
+
+  input {
+    background: #f1f3f9;
+  }
+
   button {
-    background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
-    color: white;
     font-weight: bold;
     cursor: pointer;
+    color: white;
+    background: linear-gradient(135deg, #667eea, #764ba2);
   }
-  button:hover { opacity: .9; }
-  .mic {
-    background: linear-gradient(135deg, #00b09b, #96c93d);
+
+  button:hover { transform: scale(.99); opacity: .95; }
+
+  .cartera {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
   }
-  h2 { margin-bottom: 14px; }
-  .pedido {
-    background: #f8f9ff;
-    border-left: 6px solid #667eea;
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 12px;
+
+  .caja {
+    border-radius: 18px;
+    padding: 18px;
+    color: white;
+    box-shadow: 0 10px 25px rgba(0,0,0,.15);
   }
-  .pedido h3 { margin-bottom: 6px; }
-  .precio {
-    color: #28a745;
+
+  .caja h3 { font-size: 16px; margin-bottom: 8px; }
+
+  .caja .monto {
+    font-size: 24px;
     font-weight: bold;
-    font-size: 18px;
+    margin-bottom: 10px;
   }
-  .fecha {
-    color: #555;
-    font-size: 14px;
-    margin-top: 6px;
+
+  .caja input {
+    width: 100%;
+    margin-bottom: 8px;
+    background: rgba(255,255,255,.9);
   }
-  .vencido {
-    border-left-color: #dc3545;
-    background: #fff0f0;
+
+  .caja button {
+    width: 100%;
+    background: rgba(0,0,0,.25);
   }
-  .terminado {
-    border-left-color: #28a745;
-    background: #f0fff4;
-    opacity: .85;
-  }
-  .proceso {
-    border-left-color: #ffc107;
-    background: #fffbeb;
-  }
-  .botones {
-    margin-top: 12px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .botones button {
-    flex: 1;
-    min-width: 110px;
-    padding: 10px;
-    font-size: 14px;
-  }
-  .ok { background: #28a745; }
-  .proc { background: #ffc107; color: #222; }
-  .delete { background: #dc3545; }
-  .total {
-    text-align: center;
-    font-size: 22px;
-    font-weight: bold;
-    margin-top: 10px;
-  }
-  #estadoVoz {
-    text-align: center;
-    font-weight: bold;
-    color: #00b09b;
-    min-height: 22px;
-  }
+
+  .gastos { background: linear-gradient(135deg, #ff6b6b, #ee5a6f); }
+  .material { background: linear-gradient(135deg, #f6d365, #fda085); }
+  .sueldo { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+  .ahorro { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+  .deudas { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+
   .filtros {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
+
   .filtros button {
     flex: 1;
     min-width: 100px;
     background: #e9ecef;
     color: #222;
   }
+
   .filtros button.activo {
-    background: #667eea;
+    background: linear-gradient(135deg, #667eea, #764ba2);
     color: white;
   }
+
+  .pedido {
+    background: #f8f9ff;
+    border-left: 7px solid #667eea;
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+
+  .pedido h3 { margin-bottom: 6px; }
+
+  .precio {
+    color: #28a745;
+    font-weight: bold;
+    font-size: 20px;
+  }
+
+  .fecha {
+    color: #555;
+    font-size: 14px;
+    margin-top: 6px;
+  }
+
+  .vencido {
+    border-left-color: #dc3545;
+    background: #fff0f0;
+  }
+
+  .terminado {
+    border-left-color: #28a745;
+    background: #f0fff4;
+  }
+
+  .proceso {
+    border-left-color: #ffc107;
+    background: #fffbeb;
+  }
+
+  .botones {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .botones button {
+    flex: 1;
+    min-width: 110px;
+    padding: 11px;
+    font-size: 14px;
+  }
+
+  .ok { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+  .proc { background: linear-gradient(135deg, #f6d365, #fda085); }
+  .delete { background: linear-gradient(135deg, #ff6b6b, #ee5a6f); }
+
   .estado {
     display: inline-block;
-    padding: 4px 10px;
+    padding: 5px 12px;
     border-radius: 999px;
     font-size: 13px;
     font-weight: bold;
-    margin-top: 6px;
+    margin-top: 8px;
   }
+
   .e-pendiente { background: #e9ecef; }
   .e-proceso { background: #fff3cd; }
   .e-terminado { background: #d4edda; }
+
+  .total {
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+    margin-top: 12px;
+    color: #333;
+  }
+
+  .aviso {
+    background: #fff3cd;
+    padding: 12px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    font-weight: bold;
+  }
 </style>
 </head>
 <body>
   <div class="container">
-    <h1>📋 Mis Pedidos</h1>
+    <h1>✨ Mis Pedidos + Cartera</h1>
+
+    <div class="card">
+      <h2>💰 Mi Cartera</h2>
+      <div class="aviso">
+        Los pedidos terminados suman automáticamente al total. Vos repartís ese monto en cada caja.
+      </div>
+
+      <div class="cartera">
+        <div class="caja gastos">
+          <h3>💸 Gastos</h3>
+          <div class="monto" id="montoGastos">$0</div>
+          <input type="number" id="editGastos" placeholder="Nuevo monto">
+          <button onclick="guardarCaja('gastos')">Guardar</button>
+        </div>
+
+        <div class="caja material">
+          <h3>🧱 Material</h3>
+          <div class="monto" id="montoMaterial">$0</div>
+          <input type="number" id="editMaterial" placeholder="Nuevo monto">
+          <button onclick="guardarCaja('material')">Guardar</button>
+        </div>
+
+        <div class="caja sueldo">
+          <h3>👷 Sueldo</h3>
+          <div class="monto" id="montoSueldo">$0</div>
+          <input type="number" id="editSueldo" placeholder="Nuevo monto">
+          <button onclick="guardarCaja('sueldo')">Guardar</button>
+        </div>
+
+        <div class="caja ahorro">
+          <h3>🐷 Ahorro</h3>
+          <div class="monto" id="montoAhorro">$0</div>
+          <input type="number" id="editAhorro" placeholder="Nuevo monto">
+          <button onclick="guardarCaja('ahorro')">Guardar</button>
+        </div>
+
+        <div class="caja deudas">
+          <h3>📉 Deudas</h3>
+          <div class="monto" id="montoDeudas">$0</div>
+          <input type="number" id="editDeudas" placeholder="Nuevo monto">
+          <button onclick="guardarCaja('deudas')">Guardar</button>
+        </div>
+      </div>
+
+      <div class="total" id="totalCartera">Total cartera: $0</div>
+      <div class="total" id="totalTerminados">Total terminado: $0</div>
+    </div>
 
     <div class="card">
       <h2>➕ Nuevo pedido</h2>
-
-      <button type="button" class="mic" id="btnVoz">🎤 Dictar pedido</button>
-      <div id="estadoVoz">Ej: Para María, un banner, cantidad 5, precio 2500, para el 25 de diciembre</div>
 
       <form class="form" id="formPedido">
         <input type="text" id="cliente" placeholder="Cliente" required>
@@ -178,7 +291,9 @@
     onSnapshot,
     deleteDoc,
     doc,
-    updateDoc
+    updateDoc,
+    getDoc,
+    setDoc
   } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -198,191 +313,63 @@
   const form = document.getElementById("formPedido");
   const lista = document.getElementById("lista");
   const totalEl = document.getElementById("total");
-  const btnVoz = document.getElementById("btnVoz");
-  const estadoVoz = document.getElementById("estadoVoz");
 
   let filtroActual = "todos";
   let todosPedidos = [];
 
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const recognition = new SpeechRecognition();
-  recognition.lang = "es-AR";
-  recognition.continuous = false;
-  recognition.interimResults = false;
-
-  btnVoz.addEventListener("click", () => {
-    recognition.start();
-    estadoVoz.textContent = "🎙️ Escuchando...";
-  });
-
-  recognition.onresult = (event) => {
-    const texto = event.results[0][0].transcript;
-    estadoVoz.textContent = "✅ Dijiste: " + texto;
-    procesarVoz(texto);
+  const cajaDefault = {
+    gastos: 0,
+    material: 0,
+    sueldo: 0,
+    ahorro: 0,
+    deudas: 0
   };
 
-  recognition.onerror = () => {
-    estadoVoz.textContent = "❌ No te escuché, probá de nuevo";
+  let cartera = { ...cajaDefault };
+
+  // 📥 Cargar cartera
+  async function cargarCartera() {
+    const ref = doc(db, "cartera", "principal");
+    const snap = await getDoc(ref);
+
+    if (snap.exists()) {
+      cartera = { ...cajaDefault, ...snap.data() };
+    } else {
+      await setDoc(ref, cartera);
+    }
+
+    renderCartera();
+  }
+
+  function renderCartera() {
+    document.getElementById("montoGastos").textContent = "$" + Number(cartera.gastos).toLocaleString();
+    document.getElementById("montoMaterial").textContent = "$" + Number(cartera.material).toLocaleString();
+    document.getElementById("montoSueldo").textContent = "$" + Number(cartera.sueldo).toLocaleString();
+    document.getElementById("montoAhorro").textContent = "$" + Number(cartera.ahorro).toLocaleString();
+    document.getElementById("montoDeudas").textContent = "$" + Number(cartera.deudas).toLocaleString();
+
+    const total =
+      Number(cartera.gastos) +
+      Number(cartera.material) +
+      Number(cartera.sueldo) +
+      Number(cartera.ahorro) +
+      Number(cartera.deudas);
+
+    document.getElementById("totalCartera").textContent =
+      "Total cartera: $" + total.toLocaleString();
+  }
+
+  window.guardarCaja = async (tipo) => {
+    const input = document.getElementById("edit" + tipo.charAt(0).toUpperCase() + tipo.slice(1));
+    const valor = Number(input.value) || 0;
+
+    cartera[tipo] = valor;
+
+    await setDoc(doc(db, "cartera", "principal"), cartera);
+
+    input.value = "";
+    renderCartera();
   };
-
-  function capitalizar(texto) {
-    return texto
-      .split(" ")
-      .map(p => p.charAt(0).toUpperCase() + p.slice(1))
-      .join(" ");
-  }
-
-  function normalizar(texto) {
-    return texto
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
-  }
-
-  function procesarVoz(textoOriginal) {
-    let texto = normalizar(textoOriginal).trim();
-
-    // 1) FECHA PRIMERO
-    const meses = {
-      enero: "01", febrero: "02", marzo: "03", abril: "04",
-      mayo: "05", junio: "06", julio: "07", agosto: "08",
-      septiembre: "09", octubre: "10", noviembre: "11", diciembre: "12"
-    };
-
-    let fechaEncontrada = "";
-
-    let mFecha = texto.match(/(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/);
-    if (mFecha) {
-      const dia = mFecha[1].padStart(2, "0");
-      const mes = meses[mFecha[2]];
-      let anio = new Date().getFullYear();
-      const fechaPrueba = new Date(anio, Number(mes) - 1, Number(dia));
-      if (fechaPrueba < new Date()) anio++;
-      fechaEncontrada = `${anio}-${mes}-${dia}`;
-    }
-
-    if (!fechaEncontrada) {
-      mFecha = texto.match(/(?:para|hasta|vence|el)\s+(\d{1,2})\b/);
-      if (mFecha) {
-        const dia = Number(mFecha[1]);
-        if (dia >= 1 && dia <= 31) {
-          const hoy = new Date();
-          let mes = hoy.getMonth();
-          let anio = hoy.getFullYear();
-          let fechaPrueba = new Date(anio, mes, dia);
-          if (fechaPrueba < new Date()) {
-            mes++;
-            if (mes > 11) {
-              mes = 0;
-              anio++;
-            }
-          }
-          const mesStr = String(mes + 1).padStart(2, "0");
-          const diaStr = String(dia).padStart(2, "0");
-          fechaEncontrada = `${anio}-${mesStr}-${diaStr}`;
-        }
-      }
-    }
-
-    if (fechaEncontrada) {
-      fechaLimite.value = fechaEncontrada;
-      texto = texto.replace(mFecha[0], " ");
-    }
-
-    // 2) PRECIO
-    let precioEncontrado = "";
-
-    const patronesPrecio = [
-      /(?:precio|cuesta|cuestan|valor|vale|valen|total)\s+(?:de\s+)?(\d+)/,
-      /(\d+)\s+(?:pesos|mangos)/
-    ];
-
-    for (const pat of patronesPrecio) {
-      const m = texto.match(pat);
-      if (m) {
-        precioEncontrado = m[1];
-        break;
-      }
-    }
-
-    if (precioEncontrado) {
-      precio.value = precioEncontrado;
-      texto = texto.replace(precioEncontrado, " ");
-    }
-
-    // 3) CANTIDAD
-    let cantEncontrada = "";
-
-    const patronesCant = [
-      /(?:cantidad|son|hay)\s+(?:de\s+)?(\d+)/,
-      /(\d+)\s+(?:unidades?|piezas?|disenos?|trabajos?|banners?|volantes?|tarjetas?|shop)/
-    ];
-
-    for (const pat of patronesCant) {
-      const m = texto.match(pat);
-      if (m) {
-        cantEncontrada = m[1];
-        break;
-      }
-    }
-
-    if (cantEncontrada) {
-      cantidad.value = cantEncontrada;
-      texto = texto.replace(cantEncontrada, " ");
-    }
-
-    // 4) CLIENTE
-    let clienteEncontrado = "";
-
-    const patronesCliente = [
-      /(?:cliente|para|es para|es)\s+([a-zñ\s]+?)(?:\s+un|\s+una|\s+el|\s+la|\s+cantidad|\s+precio|\s+fecha|$)/,
-      /^([a-zñ\s]+)$/
-    ];
-
-    for (const pat of patronesCliente) {
-      const m = texto.match(pat);
-      if (m && m[1].trim().length > 1) {
-        clienteEncontrado = m[1].trim();
-        break;
-      }
-    }
-
-    if (clienteEncontrado) {
-      cliente.value = capitalizar(clienteEncontrado);
-      texto = texto.replace(clienteEncontrado, " ");
-    }
-
-    // 5) TRABAJO
-    let trabajoEncontrado = "";
-
-    const patronesTrabajo = [
-      /(?:trabajo|es|hacer|realizar|un|una)\s+([a-zñ\s]+?)(?:\s+cantidad|\s+precio|\s+fecha|$)/
-    ];
-
-    for (const pat of patronesTrabajo) {
-      const m = texto.match(pat);
-      if (m) {
-        trabajoEncontrado = m[1].trim();
-        break;
-      }
-    }
-
-    if (!trabajoEncontrado) {
-      if (texto.includes("banner")) trabajoEncontrado = "Banner";
-      else if (texto.includes("diseno")) trabajoEncontrado = "Diseño";
-      else if (texto.includes("impresion")) trabajoEncontrado = "Impresión";
-      else if (texto.includes("volante")) trabajoEncontrado = "Volante";
-      else if (texto.includes("tarjeta")) trabajoEncontrado = "Tarjeta";
-      else if (texto.includes("logo")) trabajoEncontrado = "Logo";
-      else if (texto.includes("shop")) trabajoEncontrado = "Shop";
-    }
-
-    if (trabajoEncontrado) {
-      trabajo.value = capitalizar(trabajoEncontrado);
-    }
-
-    estadoVoz.textContent = "✅ Completado! Revisá antes de guardar";
-  }
 
   function esVencido(fecha) {
     const hoy = new Date().toISOString().split("T")[0];
@@ -392,6 +379,7 @@
   function renderPedidos() {
     lista.innerHTML = "";
     let total = 0;
+    let totalTerminado = 0;
 
     const pedidos = todosPedidos.filter(p => {
       const estado = p.estado || "pendiente";
@@ -400,10 +388,16 @@
 
     pedidos.forEach(p => {
       total += Number(p.precio) || 0;
+
+      if ((p.estado || "pendiente") === "terminado") {
+        totalTerminado += Number(p.precio) || 0;
+      }
+
       const estado = p.estado || "pendiente";
 
       const div = document.createElement("div");
       div.className = "pedido";
+
       if (estado === "terminado") div.classList.add("terminado");
       else if (estado === "proceso") div.classList.add("proceso");
       else if (esVencido(p.fechaLimite)) div.classList.add("vencido");
@@ -423,10 +417,13 @@
           <button class="delete" onclick="borrar('${p.id}')">Borrar</button>
         </div>
       `;
+
       lista.appendChild(div);
     });
 
     totalEl.textContent = "💰 Total: $" + total.toLocaleString();
+    document.getElementById("totalTerminados").textContent =
+      "✅ Total terminado: $" + totalTerminado.toLocaleString();
   }
 
   onSnapshot(collection(db, "pedidos"), (snapshot) => {
@@ -460,7 +457,6 @@
     });
 
     form.reset();
-    estadoVoz.textContent = "Ej: Para María, un banner, cantidad 5, precio 2500, para el 25 de diciembre";
   });
 
   window.cambiarEstado = async (id, estado) => {
@@ -470,6 +466,8 @@
   window.borrar = async (id) => {
     await deleteDoc(doc(db, "pedidos", id));
   };
+
+  cargarCartera();
 </script>
 </body>
 </html>
