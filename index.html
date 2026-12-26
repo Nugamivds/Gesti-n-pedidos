@@ -62,34 +62,45 @@
 
   .cartera {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
   }
 
   .caja {
-    border-radius: 18px;
-    padding: 18px;
+    border-radius: 20px;
+    padding: 20px;
     color: white;
     box-shadow: 0 10px 25px rgba(0,0,0,.15);
+    transition: transform 0.2s;
   }
 
-  .caja h3 { font-size: 16px; margin-bottom: 8px; }
+  .caja:hover { transform: translateY(-3px); }
+
+  .caja h3 { font-size: 17px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
 
   .caja .monto {
-    font-size: 24px;
+    font-size: 26px;
     font-weight: bold;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
 
   .caja input {
     width: 100%;
-    margin-bottom: 8px;
-    background: rgba(255,255,255,.9);
+    margin-bottom: 10px;
+    background: rgba(255,255,255,.95);
+    color: #222;
   }
 
   .caja button {
     width: 100%;
     background: rgba(0,0,0,.25);
+    margin-bottom: 6px;
+  }
+
+  .caja button.secundario {
+    background: rgba(255,255,255,.3);
+    font-size: 14px;
+    padding: 10px;
   }
 
   .material { background: linear-gradient(135deg, #f6d365, #fda085); }
@@ -193,19 +204,22 @@
   }
 
   .aviso {
-    background: #fff3cd;
-    padding: 12px;
-    border-radius: 12px;
-    margin-bottom: 12px;
-    font-weight: bold;
+    background: #e7f3ff;
+    padding: 14px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    font-size: 15px;
+    line-height: 1.5;
   }
+
+  .aviso strong { color: #667eea; }
 </style>
 </head>
 <body>
   <div class="container">
     <h1>✨ Mis Pedidos + Cartera</h1>
 
-    <!-- 1) PRIMERO: NUEVO PEDIDO -->
+    <!-- 1) NUEVO PEDIDO -->
     <div class="card">
       <h2>➕ Nuevo Pedido</h2>
 
@@ -224,41 +238,53 @@
     <div class="card">
       <h2>💰 Mi Cartera</h2>
       <div class="aviso">
-        Los pedidos terminados suman automáticamente. Vos repartís el monto en cada caja.
+        <strong>¿Cómo funciona?</strong><br>
+        • Cuando terminás un pedido, su monto aparece en "Total terminado"<br>
+        • Podés <strong>agregar</strong> dinero: escribí el monto y tocá ➕<br>
+        • Podés <strong>restar/gastar</strong>: escribí el monto y tocá ➖<br>
+        • O escribí directamente el monto nuevo y tocá ✏️ Guardar
       </div>
 
       <div class="cartera">
         <div class="caja material">
           <h3>🧱 Material</h3>
           <div class="monto" id="montoMaterial">$0</div>
-          <input type="number" id="editMaterial" placeholder="Nuevo monto">
-          <button onclick="guardarCaja('material')">Guardar</button>
+          <input type="number" id="inputMaterial" placeholder="Monto">
+          <button onclick="agregarFondo('material')">➕ Agregar</button>
+          <button class="secundario" onclick="restarFondo('material')">➖ Gastar/Restar</button>
+          <button class="secundario" onclick="establecerFondo('material')">✏️ Nuevo monto</button>
         </div>
 
         <div class="caja sueldo">
           <h3>👷 Sueldo</h3>
           <div class="monto" id="montoSueldo">$0</div>
-          <input type="number" id="editSueldo" placeholder="Nuevo monto">
-          <button onclick="guardarCaja('sueldo')">Guardar</button>
+          <input type="number" id="inputSueldo" placeholder="Monto">
+          <button onclick="agregarFondo('sueldo')">➕ Agregar</button>
+          <button class="secundario" onclick="restarFondo('sueldo')">➖ Gastar/Restar</button>
+          <button class="secundario" onclick="establecerFondo('sueldo')">✏️ Nuevo monto</button>
         </div>
 
         <div class="caja ahorro">
           <h3>🐷 Ahorro</h3>
           <div class="monto" id="montoAhorro">$0</div>
-          <input type="number" id="editAhorro" placeholder="Nuevo monto">
-          <button onclick="guardarCaja('ahorro')">Guardar</button>
+          <input type="number" id="inputAhorro" placeholder="Monto">
+          <button onclick="agregarFondo('ahorro')">➕ Agregar</button>
+          <button class="secundario" onclick="restarFondo('ahorro')">➖ Sacar</button>
+          <button class="secundario" onclick="establecerFondo('ahorro')">✏️ Nuevo monto</button>
         </div>
 
         <div class="caja deudas">
           <h3>📉 Deudas</h3>
           <div class="monto" id="montoDeudas">$0</div>
-          <input type="number" id="editDeudas" placeholder="Nuevo monto">
-          <button onclick="guardarCaja('deudas')">Guardar</button>
+          <input type="number" id="inputDeudas" placeholder="Monto">
+          <button onclick="agregarFondo('deudas')">➕ Aumentar</button>
+          <button class="secundario" onclick="restarFondo('deudas')">➖ Pagar/Reducir</button>
+          <button class="secundario" onclick="establecerFondo('deudas')">✏️ Nuevo monto</button>
         </div>
       </div>
 
       <div class="total" id="totalCartera">Total cartera: $0</div>
-      <div class="total" id="totalTerminados">Total terminado: $0</div>
+      <div class="total" id="totalTerminados" style="color: #28a745; font-size: 20px;">✅ Total terminado: $0</div>
     </div>
 
     <!-- 3) LISTA PEDIDOS -->
@@ -320,17 +346,22 @@
   };
 
   let cartera = { ...cajaDefault };
+  const carteraRef = doc(db, "cartera", "principal");
 
+  // 📥 Cargar cartera
   async function cargarCartera() {
-    const ref = doc(db, "cartera", "principal");
-    const snap = await getDoc(ref);
-
+    const snap = await getDoc(carteraRef);
     if (snap.exists()) {
       cartera = { ...cajaDefault, ...snap.data() };
     } else {
-      await setDoc(ref, cartera);
+      await setDoc(carteraRef, cartera);
     }
+    renderCartera();
+  }
 
+  // 💾 Guardar cartera
+  async function guardarCartera() {
+    await setDoc(carteraRef, cartera);
     renderCartera();
   }
 
@@ -350,16 +381,39 @@
       "Total cartera: $" + total.toLocaleString();
   }
 
-  window.guardarCaja = async (tipo) => {
-    const input = document.getElementById("edit" + tipo.charAt(0).toUpperCase() + tipo.slice(1));
+  function getValorInput(tipo) {
+    const input = document.getElementById("input" + tipo.charAt(0).toUpperCase() + tipo.slice(1));
     const valor = Number(input.value) || 0;
-
-    cartera[tipo] = valor;
-
-    await setDoc(doc(db, "cartera", "principal"), cartera);
-
     input.value = "";
-    renderCartera();
+    return valor;
+  }
+
+  // ➕ Agregar dinero
+  window.agregarFondo = async function(tipo) {
+    const valor = getValorInput(tipo);
+    if (valor > 0) {
+      cartera[tipo] = Number(cartera[tipo]) + valor;
+      await guardarCartera();
+    }
+  };
+
+  // ➖ Restar/Gastar dinero
+  window.restarFondo = async function(tipo) {
+    const valor = getValorInput(tipo);
+    if (valor > 0) {
+      const nuevoValor = Number(cartera[tipo]) - valor;
+      cartera[tipo] = nuevoValor >= 0 ? nuevoValor : 0;
+      await guardarCartera();
+    }
+  };
+
+  // ✏️ Establecer monto exacto
+  window.establecerFondo = async function(tipo) {
+    const valor = getValorInput(tipo);
+    if (valor >= 0) {
+      cartera[tipo] = valor;
+      await guardarCartera();
+    }
   };
 
   function esVencido(fecha) {
@@ -379,16 +433,12 @@
 
     pedidos.forEach(p => {
       total += Number(p.precio) || 0;
-
       if ((p.estado || "pendiente") === "terminado") {
         totalTerminado += Number(p.precio) || 0;
       }
-
       const estado = p.estado || "pendiente";
-
       const div = document.createElement("div");
       div.className = "pedido";
-
       if (estado === "terminado") div.classList.add("terminado");
       else if (estado === "proceso") div.classList.add("proceso");
       else if (esVencido(p.fechaLimite)) div.classList.add("vencido");
@@ -408,7 +458,6 @@
           <button class="delete" onclick="borrar('${p.id}')">Borrar</button>
         </div>
       `;
-
       lista.appendChild(div);
     });
 
@@ -436,7 +485,6 @@
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-
     await addDoc(collection(db, "pedidos"), {
       cliente: cliente.value,
       trabajo: trabajo.value,
@@ -446,7 +494,6 @@
       estado: "pendiente",
       creado: new Date().toISOString()
     });
-
     form.reset();
   });
 
