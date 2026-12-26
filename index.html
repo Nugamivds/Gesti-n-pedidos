@@ -94,13 +94,6 @@
   .caja button {
     width: 100%;
     background: rgba(0,0,0,.25);
-    margin-bottom: 6px;
-  }
-
-  .caja button.secundario {
-    background: rgba(255,255,255,.3);
-    font-size: 14px;
-    padding: 10px;
   }
 
   .material { background: linear-gradient(135deg, #f6d365, #fda085); }
@@ -202,24 +195,12 @@
     margin-top: 12px;
     color: #333;
   }
-
-  .aviso {
-    background: #e7f3ff;
-    padding: 14px;
-    border-radius: 14px;
-    margin-bottom: 16px;
-    font-size: 15px;
-    line-height: 1.5;
-  }
-
-  .aviso strong { color: #667eea; }
 </style>
 </head>
 <body>
   <div class="container">
     <h1>✨ Mis Pedidos + Cartera</h1>
 
-    <!-- 1) NUEVO PEDIDO -->
     <div class="card">
       <h2>➕ Nuevo Pedido</h2>
 
@@ -234,52 +215,36 @@
       <div class="total" id="total"></div>
     </div>
 
-    <!-- 2) CARTERA -->
     <div class="card">
       <h2>💰 Mi Cartera</h2>
-      <div class="aviso">
-        <strong>¿Cómo funciona?</strong><br>
-        • Cuando terminás un pedido, su monto aparece en "Total terminado"<br>
-        • Podés <strong>agregar</strong> dinero: escribí el monto y tocá ➕<br>
-        • Podés <strong>restar/gastar</strong>: escribí el monto y tocá ➖<br>
-        • O escribí directamente el monto nuevo y tocá ✏️ Guardar
-      </div>
 
       <div class="cartera">
         <div class="caja material">
           <h3>🧱 Material</h3>
           <div class="monto" id="montoMaterial">$0</div>
-          <input type="number" id="inputMaterial" placeholder="Monto">
-          <button onclick="agregarFondo('material')">➕ Agregar</button>
-          <button class="secundario" onclick="restarFondo('material')">➖ Gastar/Restar</button>
-          <button class="secundario" onclick="establecerFondo('material')">✏️ Nuevo monto</button>
+          <input type="number" id="inputMaterial" placeholder="Nuevo monto">
+          <button onclick="establecerFondo('material')">✏️ Guardar</button>
         </div>
 
         <div class="caja sueldo">
           <h3>👷 Sueldo</h3>
           <div class="monto" id="montoSueldo">$0</div>
-          <input type="number" id="inputSueldo" placeholder="Monto">
-          <button onclick="agregarFondo('sueldo')">➕ Agregar</button>
-          <button class="secundario" onclick="restarFondo('sueldo')">➖ Gastar/Restar</button>
-          <button class="secundario" onclick="establecerFondo('sueldo')">✏️ Nuevo monto</button>
+          <input type="number" id="inputSueldo" placeholder="Nuevo monto">
+          <button onclick="establecerFondo('sueldo')">✏️ Guardar</button>
         </div>
 
         <div class="caja ahorro">
           <h3>🐷 Ahorro</h3>
           <div class="monto" id="montoAhorro">$0</div>
-          <input type="number" id="inputAhorro" placeholder="Monto">
-          <button onclick="agregarFondo('ahorro')">➕ Agregar</button>
-          <button class="secundario" onclick="restarFondo('ahorro')">➖ Sacar</button>
-          <button class="secundario" onclick="establecerFondo('ahorro')">✏️ Nuevo monto</button>
+          <input type="number" id="inputAhorro" placeholder="Nuevo monto">
+          <button onclick="establecerFondo('ahorro')">✏️ Guardar</button>
         </div>
 
         <div class="caja deudas">
           <h3>📉 Deudas</h3>
           <div class="monto" id="montoDeudas">$0</div>
-          <input type="number" id="inputDeudas" placeholder="Monto">
-          <button onclick="agregarFondo('deudas')">➕ Aumentar</button>
-          <button class="secundario" onclick="restarFondo('deudas')">➖ Pagar/Reducir</button>
-          <button class="secundario" onclick="establecerFondo('deudas')">✏️ Nuevo monto</button>
+          <input type="number" id="inputDeudas" placeholder="Nuevo monto">
+          <button onclick="establecerFondo('deudas')">✏️ Guardar</button>
         </div>
       </div>
 
@@ -287,7 +252,6 @@
       <div class="total" id="totalTerminados" style="color: #28a745; font-size: 20px;">✅ Total terminado: $0</div>
     </div>
 
-    <!-- 3) LISTA PEDIDOS -->
     <div class="card">
       <h2>📦 Pedidos</h2>
 
@@ -348,7 +312,6 @@
   let cartera = { ...cajaDefault };
   const carteraRef = doc(db, "cartera", "principal");
 
-  // 📥 Cargar cartera
   async function cargarCartera() {
     const snap = await getDoc(carteraRef);
     if (snap.exists()) {
@@ -359,7 +322,6 @@
     renderCartera();
   }
 
-  // 💾 Guardar cartera
   async function guardarCartera() {
     await setDoc(carteraRef, cartera);
     renderCartera();
@@ -388,26 +350,6 @@
     return valor;
   }
 
-  // ➕ Agregar dinero
-  window.agregarFondo = async function(tipo) {
-    const valor = getValorInput(tipo);
-    if (valor > 0) {
-      cartera[tipo] = Number(cartera[tipo]) + valor;
-      await guardarCartera();
-    }
-  };
-
-  // ➖ Restar/Gastar dinero
-  window.restarFondo = async function(tipo) {
-    const valor = getValorInput(tipo);
-    if (valor > 0) {
-      const nuevoValor = Number(cartera[tipo]) - valor;
-      cartera[tipo] = nuevoValor >= 0 ? nuevoValor : 0;
-      await guardarCartera();
-    }
-  };
-
-  // ✏️ Establecer monto exacto
   window.establecerFondo = async function(tipo) {
     const valor = getValorInput(tipo);
     if (valor >= 0) {
