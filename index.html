@@ -141,7 +141,7 @@
       <h2>➕ Nuevo pedido</h2>
 
       <button type="button" class="mic" id="btnVoz">🎤 Dictar pedido</button>
-      <div id="estadoVoz">Ej: Es para María, necesito un banner, son 5, cuesta 3000, para el 25 de diciembre</div>
+      <div id="estadoVoz">Ej: Para María, un banner, cantidad 5, precio 2500, para el 25 de diciembre</div>
 
       <form class="form" id="formPedido">
         <input type="text" id="cliente" placeholder="Cliente" required>
@@ -204,7 +204,6 @@
   let filtroActual = "todos";
   let todosPedidos = [];
 
-  // 🎤 Reconocimiento de voz
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const recognition = new SpeechRecognition();
   recognition.lang = "es-AR";
@@ -233,94 +232,69 @@
       .join(" ");
   }
 
+  function normalizar(texto) {
+    return texto
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  }
+
   function procesarVoz(textoOriginal) {
-    let texto = textoOriginal.toLowerCase().trim();
+    let texto = normalizar(textoOriginal).trim();
 
-    // Limpiar palabras relleno
-    texto = texto
-      .replace(/\b(por favor|que|el|la|los|las|un|una|de|del|y|me|quiero|necesito|hacer|agendar|pedido)\b/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
+    // 1) FECHA PRIMERO
+    const meses = {
+      enero: "01", febrero: "02", marzo: "03", abril: "04",
+      mayo: "05", junio: "06", julio: "07", agosto: "08",
+      septiembre: "09", octubre: "10", noviembre: "11", diciembre: "12"
+    };
 
-    // 🧠 CLIENTE
-    let clienteEncontrado = "";
+    let fechaEncontrada = "";
 
-    const patronesCliente = [
-      /cliente\s+([a-záéíóúñ\s]+?)(?:\s+trabajo|\s+cantidad|\s+precio|\s+fecha|$)/,
-      /(?:es|era)\s+([a-záéíóúñ\s]+?)(?:\s+trabajo|\s+cantidad|\s+precio|\s+fecha|$)/,
-      /^([a-záéíóúñ]+)$/
-    ];
+    let mFecha = texto.match(/(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/);
+    if (mFecha) {
+      const dia = mFecha[1].padStart(2, "0");
+      const mes = meses[mFecha[2]];
+      let anio = new Date().getFullYear();
+      const fechaPrueba = new Date(anio, Number(mes) - 1, Number(dia));
+      if (fechaPrueba < new Date()) anio++;
+      fechaEncontrada = `${anio}-${mes}-${dia}`;
+    }
 
-    for (const pat of patronesCliente) {
-      const m = texto.match(pat);
-      if (m && m[1].length > 1) {
-        clienteEncontrado = m[1].trim();
-        break;
+    if (!fechaEncontrada) {
+      mFecha = texto.match(/(?:para|hasta|vence|el)\s+(\d{1,2})\b/);
+      if (mFecha) {
+        const dia = Number(mFecha[1]);
+        if (dia >= 1 && dia <= 31) {
+          const hoy = new Date();
+          let mes = hoy.getMonth();
+          let anio = hoy.getFullYear();
+          let fechaPrueba = new Date(anio, mes, dia);
+          if (fechaPrueba < new Date()) {
+            mes++;
+            if (mes > 11) {
+              mes = 0;
+              anio++;
+            }
+          }
+          const mesStr = String(mes + 1).padStart(2, "0");
+          const diaStr = String(dia).padStart(2, "0");
+          fechaEncontrada = `${anio}-${mesStr}-${diaStr}`;
+        }
       }
     }
 
-    if (clienteEncontrado) {
-      cliente.value = capitalizar(clienteEncontrado);
+    if (fechaEncontrada) {
+      fechaLimite.value = fechaEncontrada;
+      texto = texto.replace(mFecha[0], " ");
     }
 
-    // 🧠 TRABAJO
-    let trabajoEncontrado = "";
-
-    const patronesTrabajo = [
-      /trabajo\s+([a-záéíóúñ\s]+?)(?:\s+cantidad|\s+precio|\s+fecha|$)/,
-      /(?:hacer|realizar)\s+([a-záéíóúñ\s]+?)(?:\s+cantidad|\s+precio|\s+fecha|$)/
-    ];
-
-    for (const pat of patronesTrabajo) {
-      const m = texto.match(pat);
-      if (m) {
-        trabajoEncontrado = m[1].trim();
-        break;
-      }
-    }
-
-    if (!trabajoEncontrado) {
-      if (texto.includes("banner")) trabajoEncontrado = "Banner";
-      else if (texto.includes("diseño")) trabajoEncontrado = "Diseño";
-      else if (texto.includes("impresion")) trabajoEncontrado = "Impresión";
-      else if (texto.includes("volante")) trabajoEncontrado = "Volante";
-      else if (texto.includes("tarjeta")) trabajoEncontrado = "Tarjeta";
-      else if (texto.includes("logo")) trabajoEncontrado = "Logo";
-    }
-
-    if (trabajoEncontrado) {
-      trabajo.value = capitalizar(trabajoEncontrado);
-    }
-
-    // 🧠 CANTIDAD
-    let cantEncontrada = "";
-
-    const patronesCant = [
-      /cantidad\s+(\d+)/,
-      /son\s+(\d+)/,
-      /(\d+)\s+(?:unidades?|piezas?|diseños?|trabajos?|banners?|volantes?|tarjetas?)/
-    ];
-
-    for (const pat of patronesCant) {
-      const m = texto.match(pat);
-      if (m) {
-        cantEncontrada = m[1];
-        break;
-      }
-    }
-
-    if (cantEncontrada) {
-      cantidad.value = cantEncontrada;
-    }
-
-    // 🧠 PRECIO
+    // 2) PRECIO
     let precioEncontrado = "";
 
     const patronesPrecio = [
-      /precio\s+(\d+)/,
-      /cuesta\s+(\d+)/,
-      /valor\s+(\d+)/,
-      /(\d+)\s+pesos/
+      /(?:precio|cuesta|cuestan|valor|vale|valen|total)\s+(?:de\s+)?(\d+)/,
+      /(\d+)\s+(?:pesos|mangos)/
     ];
 
     for (const pat of patronesPrecio) {
@@ -333,43 +307,81 @@
 
     if (precioEncontrado) {
       precio.value = precioEncontrado;
+      texto = texto.replace(precioEncontrado, " ");
     }
 
-    // 🧠 FECHA
-    const meses = {
-      enero: "01", febrero: "02", marzo: "03", abril: "04",
-      mayo: "05", junio: "06", julio: "07", agosto: "08",
-      septiembre: "09", octubre: "10", noviembre: "11", diciembre: "12"
-    };
+    // 3) CANTIDAD
+    let cantEncontrada = "";
 
-    let fechaEncontrada = "";
+    const patronesCant = [
+      /(?:cantidad|son|hay)\s+(?:de\s+)?(\d+)/,
+      /(\d+)\s+(?:unidades?|piezas?|disenos?|trabajos?|banners?|volantes?|tarjetas?|shop)/
+    ];
 
-    // 25 de diciembre
-    let mFecha = texto.match(/(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/);
-    if (mFecha) {
-      const dia = mFecha[1].padStart(2, "0");
-      const mes = meses[mFecha[2]];
-      const anio = new Date().getFullYear();
-      fechaEncontrada = `${anio}-${mes}-${dia}`;
-    }
-
-    // solo el 25
-    if (!fechaEncontrada) {
-      mFecha = texto.match(/(?:para|hasta|vence)\s+(\d{1,2})/);
-      if (mFecha) {
-        const dia = mFecha[1].padStart(2, "0");
-        const hoy = new Date();
-        const mes = String(hoy.getMonth() + 1).padStart(2, "0");
-        const anio = hoy.getFullYear();
-        fechaEncontrada = `${anio}-${mes}-${dia}`;
+    for (const pat of patronesCant) {
+      const m = texto.match(pat);
+      if (m) {
+        cantEncontrada = m[1];
+        break;
       }
     }
 
-    if (fechaEncontrada) {
-      fechaLimite.value = fechaEncontrada;
+    if (cantEncontrada) {
+      cantidad.value = cantEncontrada;
+      texto = texto.replace(cantEncontrada, " ");
     }
 
-    estadoVoz.textContent = "✅ Completado, revisá antes de guardar";
+    // 4) CLIENTE
+    let clienteEncontrado = "";
+
+    const patronesCliente = [
+      /(?:cliente|para|es para|es)\s+([a-zñ\s]+?)(?:\s+un|\s+una|\s+el|\s+la|\s+cantidad|\s+precio|\s+fecha|$)/,
+      /^([a-zñ\s]+)$/
+    ];
+
+    for (const pat of patronesCliente) {
+      const m = texto.match(pat);
+      if (m && m[1].trim().length > 1) {
+        clienteEncontrado = m[1].trim();
+        break;
+      }
+    }
+
+    if (clienteEncontrado) {
+      cliente.value = capitalizar(clienteEncontrado);
+      texto = texto.replace(clienteEncontrado, " ");
+    }
+
+    // 5) TRABAJO
+    let trabajoEncontrado = "";
+
+    const patronesTrabajo = [
+      /(?:trabajo|es|hacer|realizar|un|una)\s+([a-zñ\s]+?)(?:\s+cantidad|\s+precio|\s+fecha|$)/
+    ];
+
+    for (const pat of patronesTrabajo) {
+      const m = texto.match(pat);
+      if (m) {
+        trabajoEncontrado = m[1].trim();
+        break;
+      }
+    }
+
+    if (!trabajoEncontrado) {
+      if (texto.includes("banner")) trabajoEncontrado = "Banner";
+      else if (texto.includes("diseno")) trabajoEncontrado = "Diseño";
+      else if (texto.includes("impresion")) trabajoEncontrado = "Impresión";
+      else if (texto.includes("volante")) trabajoEncontrado = "Volante";
+      else if (texto.includes("tarjeta")) trabajoEncontrado = "Tarjeta";
+      else if (texto.includes("logo")) trabajoEncontrado = "Logo";
+      else if (texto.includes("shop")) trabajoEncontrado = "Shop";
+    }
+
+    if (trabajoEncontrado) {
+      trabajo.value = capitalizar(trabajoEncontrado);
+    }
+
+    estadoVoz.textContent = "✅ Completado! Revisá antes de guardar";
   }
 
   function esVencido(fecha) {
@@ -448,7 +460,7 @@
     });
 
     form.reset();
-    estadoVoz.textContent = "Ej: Es para María, necesito un banner, son 5, cuesta 3000, para el 25 de diciembre";
+    estadoVoz.textContent = "Ej: Para María, un banner, cantidad 5, precio 2500, para el 25 de diciembre";
   });
 
   window.cambiarEstado = async (id, estado) => {
