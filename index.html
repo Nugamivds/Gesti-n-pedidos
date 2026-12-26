@@ -9,7 +9,7 @@
 
   body {
     font-family: system-ui, sans-serif;
-    background: linear-gradient(135deg, #f093fb 0%, #f5576c 50%, #4facfe 100%);
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
     min-height: 100vh;
     padding: 16px;
     color: #222;
@@ -28,7 +28,7 @@
   h2 { margin-bottom: 14px; }
 
   .card {
-    background: rgba(255,255,255,.95);
+    background: rgba(255,255,255,.96);
     border-radius: 22px;
     padding: 22px;
     box-shadow: 0 15px 40px rgba(0,0,0,.18);
@@ -92,7 +92,6 @@
     background: rgba(0,0,0,.25);
   }
 
-  .gastos { background: linear-gradient(135deg, #ff6b6b, #ee5a6f); }
   .material { background: linear-gradient(135deg, #f6d365, #fda085); }
   .sueldo { background: linear-gradient(135deg, #43e97b, #38f9d7); }
   .ahorro { background: linear-gradient(135deg, #4facfe, #00f2fe); }
@@ -206,20 +205,29 @@
   <div class="container">
     <h1>✨ Mis Pedidos + Cartera</h1>
 
+    <!-- 1) PRIMERO: NUEVO PEDIDO -->
+    <div class="card">
+      <h2>➕ Nuevo Pedido</h2>
+
+      <form class="form" id="formPedido">
+        <input type="text" id="cliente" placeholder="Cliente" required>
+        <input type="text" id="trabajo" placeholder="Trabajo / Descripción" required>
+        <input type="number" id="cantidad" placeholder="Cantidad" required>
+        <input type="number" id="precio" placeholder="Precio total $" required>
+        <input type="date" id="fechaLimite" required>
+        <button type="submit">Agendar pedido</button>
+      </form>
+      <div class="total" id="total"></div>
+    </div>
+
+    <!-- 2) CARTERA -->
     <div class="card">
       <h2>💰 Mi Cartera</h2>
       <div class="aviso">
-        Los pedidos terminados suman automáticamente al total. Vos repartís ese monto en cada caja.
+        Los pedidos terminados suman automáticamente. Vos repartís el monto en cada caja.
       </div>
 
       <div class="cartera">
-        <div class="caja gastos">
-          <h3>💸 Gastos</h3>
-          <div class="monto" id="montoGastos">$0</div>
-          <input type="number" id="editGastos" placeholder="Nuevo monto">
-          <button onclick="guardarCaja('gastos')">Guardar</button>
-        </div>
-
         <div class="caja material">
           <h3>🧱 Material</h3>
           <div class="monto" id="montoMaterial">$0</div>
@@ -253,20 +261,7 @@
       <div class="total" id="totalTerminados">Total terminado: $0</div>
     </div>
 
-    <div class="card">
-      <h2>➕ Nuevo pedido</h2>
-
-      <form class="form" id="formPedido">
-        <input type="text" id="cliente" placeholder="Cliente" required>
-        <input type="text" id="trabajo" placeholder="Trabajo / Descripción" required>
-        <input type="number" id="cantidad" placeholder="Cantidad" required>
-        <input type="number" id="precio" placeholder="Precio total $" required>
-        <input type="date" id="fechaLimite" required>
-        <button type="submit">Agendar pedido</button>
-      </form>
-      <div class="total" id="total"></div>
-    </div>
-
+    <!-- 3) LISTA PEDIDOS -->
     <div class="card">
       <h2>📦 Pedidos</h2>
 
@@ -318,7 +313,6 @@
   let todosPedidos = [];
 
   const cajaDefault = {
-    gastos: 0,
     material: 0,
     sueldo: 0,
     ahorro: 0,
@@ -327,7 +321,6 @@
 
   let cartera = { ...cajaDefault };
 
-  // 📥 Cargar cartera
   async function cargarCartera() {
     const ref = doc(db, "cartera", "principal");
     const snap = await getDoc(ref);
@@ -342,14 +335,12 @@
   }
 
   function renderCartera() {
-    document.getElementById("montoGastos").textContent = "$" + Number(cartera.gastos).toLocaleString();
     document.getElementById("montoMaterial").textContent = "$" + Number(cartera.material).toLocaleString();
     document.getElementById("montoSueldo").textContent = "$" + Number(cartera.sueldo).toLocaleString();
     document.getElementById("montoAhorro").textContent = "$" + Number(cartera.ahorro).toLocaleString();
     document.getElementById("montoDeudas").textContent = "$" + Number(cartera.deudas).toLocaleString();
 
     const total =
-      Number(cartera.gastos) +
       Number(cartera.material) +
       Number(cartera.sueldo) +
       Number(cartera.ahorro) +
