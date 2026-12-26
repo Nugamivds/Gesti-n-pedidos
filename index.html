@@ -13,7 +13,7 @@
     padding: 16px;
     color: #222;
   }
-  .container { max-width: 900px; margin: 0 auto; }
+  .container { max-width: 950px; margin: 0 auto; }
   h1 {
     color: white;
     text-align: center;
@@ -28,13 +28,13 @@
     margin-bottom: 20px;
   }
   .form { display: grid; gap: 12px; }
-  input, button {
+  input, button, select {
     padding: 14px;
     border: none;
     border-radius: 12px;
     font-size: 16px;
   }
-  input { background: #f1f3f9; }
+  input, select { background: #f1f3f9; }
   button {
     background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
     color: white;
@@ -68,17 +68,29 @@
     border-left-color: #dc3545;
     background: #fff0f0;
   }
+  .terminado {
+    border-left-color: #28a745;
+    background: #f0fff4;
+    opacity: .85;
+  }
+  .proceso {
+    border-left-color: #ffc107;
+    background: #fffbeb;
+  }
   .botones {
-    margin-top: 10px;
+    margin-top: 12px;
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
   }
   .botones button {
     flex: 1;
+    min-width: 110px;
     padding: 10px;
     font-size: 14px;
   }
   .ok { background: #28a745; }
+  .proc { background: #ffc107; color: #222; }
   .delete { background: #dc3545; }
   .total {
     text-align: center;
@@ -92,6 +104,33 @@
     color: #00b09b;
     min-height: 22px;
   }
+  .filtros {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .filtros button {
+    flex: 1;
+    min-width: 100px;
+    background: #e9ecef;
+    color: #222;
+  }
+  .filtros button.activo {
+    background: #667eea;
+    color: white;
+  }
+  .estado {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: bold;
+    margin-top: 6px;
+  }
+  .e-pendiente { background: #e9ecef; }
+  .e-proceso { background: #fff3cd; }
+  .e-terminado { background: #d4edda; }
 </style>
 </head>
 <body>
@@ -102,7 +141,7 @@
       <h2>➕ Nuevo pedido</h2>
 
       <button type="button" class="mic" id="btnVoz">🎤 Dictar pedido</button>
-      <div id="estadoVoz">Tocá el micrófono y decí: "Cliente Juan, 5 diseños, precio 1500, fecha 30 de diciembre"</div>
+      <div id="estadoVoz">Ej: Cliente Carlos, trabajo banner, cantidad 3, precio 2500, fecha 20 de enero</div>
 
       <form class="form" id="formPedido">
         <input type="text" id="cliente" placeholder="Cliente" required>
@@ -117,6 +156,14 @@
 
     <div class="card">
       <h2>📦 Pedidos</h2>
+
+      <div class="filtros">
+        <button type="button" data-filtro="todos" class="activo">Todos</button>
+        <button type="button" data-filtro="pendiente">Pendientes</button>
+        <button type="button" data-filtro="proceso">En proceso</button>
+        <button type="button" data-filtro="terminado">Terminados</button>
+      </div>
+
       <div id="lista"></div>
     </div>
   </div>
@@ -154,6 +201,9 @@
   const btnVoz = document.getElementById("btnVoz");
   const estadoVoz = document.getElementById("estadoVoz");
 
+  let filtroActual = "todos";
+  let todosPedidos = [];
+
   // 🎤 Reconocimiento de voz
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const recognition = new SpeechRecognition();
@@ -177,36 +227,46 @@
   };
 
   function procesarVoz(texto) {
-    // Cliente
     const clienteMatch = texto.match(/cliente\s+([a-záéíóú]+)/);
     if (clienteMatch) cliente.value = clienteMatch[1];
 
-    // Cantidad
-    const cantMatch = texto.match(/(\d+)\s+(?:diseños?|trabajos?|unidades?|piezas?)/);
-    if (cantMatch) cantidad.value = cantMatch[1];
+    const trabajoMatch = texto.match(/trabajo\s+([a-záéíóú]+)/);
+    if (trabajoMatch) {
+      trabajo.value = trabajoMatch[1];
+    } else if (texto.includes("banner")) {
+      trabajo.value = "Banner";
+    } else if (texto.includes("diseño")) {
+      trabajo.value = "Diseño";
+    } else if (texto.includes("impresion")) {
+      trabajo.value = "Impresión";
+    } else {
+      trabajo.value = "Trabajo";
+    }
 
-    // Precio
+    const cantMatch = texto.match(/cantidad\s+(\d+)/);
+    if (cantMatch) {
+      cantidad.value = cantMatch[1];
+    } else {
+      const cant2 = texto.match(/(\d+)\s+(?:diseños?|trabajos?|unidades?|piezas?|banners?)/);
+      if (cant2) cantidad.value = cant2[1];
+    }
+
     const precioMatch = texto.match(/(?:precio|cuesta|valor)\s+(\d+)/);
     if (precioMatch) precio.value = precioMatch[1];
 
-    // Fecha simple
+    const meses = {
+      enero: "01", febrero: "02", marzo: "03", abril: "04",
+      mayo: "05", junio: "06", julio: "07", agosto: "08",
+      septiembre: "09", octubre: "10", noviembre: "11", diciembre: "12"
+    };
+
     const fechaMatch = texto.match(/(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/);
     if (fechaMatch) {
-      const meses = {
-        enero:"01", febrero:"02", marzo:"03", abril:"04",
-        mayo:"05", junio:"06", julio:"07", agosto:"08",
-        septiembre:"09", octubre:"10", noviembre:"11", diciembre:"12"
-      };
-      const dia = fechaMatch[1].padStart(2,"0");
+      const dia = fechaMatch[1].padStart(2, "0");
       const mes = meses[fechaMatch[2]];
       const anio = new Date().getFullYear();
       fechaLimite.value = `${anio}-${mes}-${dia}`;
     }
-
-    // Trabajo
-    if (texto.includes("diseño")) trabajo.value = "Diseño";
-    else if (texto.includes("impresion")) trabajo.value = "Impresión";
-    else trabajo.value = "Trabajo";
   }
 
   function esVencido(fecha) {
@@ -214,15 +274,24 @@
     return fecha < hoy;
   }
 
-  function renderPedidos(pedidos) {
+  function renderPedidos() {
     lista.innerHTML = "";
     let total = 0;
 
+    const pedidos = todosPedidos.filter(p => {
+      const estado = p.estado || "pendiente";
+      return filtroActual === "todos" || estado === filtroActual;
+    });
+
     pedidos.forEach(p => {
       total += Number(p.precio) || 0;
+      const estado = p.estado || "pendiente";
 
       const div = document.createElement("div");
-      div.className = "pedido" + (esVencido(p.fechaLimite) ? " vencido" : "");
+      div.className = "pedido";
+      if (estado === "terminado") div.classList.add("terminado");
+      else if (estado === "proceso") div.classList.add("proceso");
+      else if (esVencido(p.fechaLimite)) div.classList.add("vencido");
 
       div.innerHTML = `
         <h3>${p.cliente}</h3>
@@ -230,8 +299,12 @@
         <div>Cantidad: ${p.cantidad || 1}</div>
         <div class="precio">$ ${Number(p.precio).toLocaleString()}</div>
         <div class="fecha">📅 Límite: ${p.fechaLimite}</div>
+        <div class="estado e-${estado}">
+          ${estado === "pendiente" ? "⏳ Pendiente" : estado === "proceso" ? "🔨 En proceso" : "✅ Terminado"}
+        </div>
         <div class="botones">
-          <button class="ok" onclick="marcarHecho('${p.id}')">Hecho</button>
+          <button class="proc" onclick="cambiarEstado('${p.id}', 'proceso')">En proceso</button>
+          <button class="ok" onclick="cambiarEstado('${p.id}', 'terminado')">Terminado</button>
           <button class="delete" onclick="borrar('${p.id}')">Borrar</button>
         </div>
       `;
@@ -242,11 +315,20 @@
   }
 
   onSnapshot(collection(db, "pedidos"), (snapshot) => {
-    const pedidos = [];
+    todosPedidos = [];
     snapshot.forEach((d) => {
-      pedidos.push({ id: d.id, ...d.data() });
+      todosPedidos.push({ id: d.id, ...d.data() });
     });
-    renderPedidos(pedidos);
+    renderPedidos();
+  });
+
+  document.querySelectorAll(".filtros button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".filtros button").forEach(b => b.classList.remove("activo"));
+      btn.classList.add("activo");
+      filtroActual = btn.dataset.filtro;
+      renderPedidos();
+    });
   });
 
   form.addEventListener("submit", async (e) => {
@@ -263,17 +345,15 @@
     });
 
     form.reset();
-    estadoVoz.textContent = "Tocá el micrófono y decí: Cliente Juan, 5 diseños, precio 1500, fecha 30 de diciembre";
+    estadoVoz.textContent = "Ej: Cliente Carlos, trabajo banner, cantidad 3, precio 2500, fecha 20 de enero";
   });
+
+  window.cambiarEstado = async (id, estado) => {
+    await updateDoc(doc(db, "pedidos", id), { estado });
+  };
 
   window.borrar = async (id) => {
     await deleteDoc(doc(db, "pedidos", id));
-  };
-
-  window.marcarHecho = async (id) => {
-    await updateDoc(doc(db, "pedidos", id), {
-      estado: "hecho"
-    });
   };
 </script>
 </body>
