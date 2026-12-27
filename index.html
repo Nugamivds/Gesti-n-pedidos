@@ -83,6 +83,7 @@
   }
 
   .caja h3 { font-size: 15px; margin-bottom: 8px; }
+
   .caja .monto {
     font-size: 22px;
     font-weight: bold;
@@ -176,14 +177,14 @@
     gap: 8px;
   }
 
-  .botones button {
+  .botones button, .botones select {
     flex: 1 1 100%;
     padding: 12px;
     font-size: 14px;
   }
 
   @media (min-width: 520px) {
-    .botones button { flex: 1 1 auto; }
+    .botones button, .botones select { flex: 1 1 auto; }
   }
 
   .ok { background: linear-gradient(135deg, #43e97b, #38f9d7); }
@@ -364,13 +365,18 @@
   const carteraRef = doc(db, "cartera", "principal");
 
   async function cargarCartera() {
-    const snap = await getDoc(carteraRef);
-    if (snap.exists()) {
-      cartera = { ...cajaDefault, ...snap.data() };
-    } else {
-      await setDoc(carteraRef, cartera);
+    try {
+      const snap = await getDoc(carteraRef);
+      if (snap.exists()) {
+        cartera = { ...cajaDefault, ...snap.data() };
+      } else {
+        await setDoc(carteraRef, cartera);
+      }
+      renderCartera();
+    } catch (e) {
+      console.error(e);
+      alert("Error cargando cartera");
     }
-    renderCartera();
   }
 
   async function guardarCartera() {
@@ -532,3 +538,4 @@
           <select onchange="cambiarCobro('${p.id}', this.value)">
             <option value="falta" ${p.cobro === "falta" ? "selected" : ""}>Falta cobrar</option>
             <option value="sena" ${p.cobro === "sena" ? "selected" : ""}>Seña</option>
+            <option
