@@ -11,7 +11,7 @@
     font-family: system-ui, sans-serif;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
     min-height: 100vh;
-    padding: 16px;
+    padding: 14px;
     color: #222;
   }
 
@@ -20,35 +20,48 @@
   h1 {
     color: white;
     text-align: center;
-    margin-bottom: 20px;
-    font-size: 30px;
+    margin-bottom: 18px;
+    font-size: 26px;
     text-shadow: 0 3px 10px rgba(0,0,0,.2);
   }
 
-  h2 { margin-bottom: 14px; }
+  h2 { margin-bottom: 14px; font-size: 20px; }
 
   .card {
-    background: rgba(255,255,255,.96);
+    background: rgba(255,255,255,.97);
     border-radius: 22px;
-    padding: 22px;
+    padding: 18px;
     box-shadow: 0 15px 40px rgba(0,0,0,.18);
-    margin-bottom: 22px;
+    margin-bottom: 18px;
   }
 
   .form {
     display: grid;
-    gap: 12px;
+    gap: 10px;
   }
 
-  input, button {
-    padding: 15px;
+  label {
+    font-weight: bold;
+    font-size: 14px;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  input, button, select, textarea {
+    width: 100%;
+    padding: 14px;
     border: none;
     border-radius: 14px;
     font-size: 16px;
   }
 
-  input {
+  input, select, textarea {
     background: #f1f3f9;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 70px;
   }
 
   button {
@@ -58,48 +71,66 @@
     background: linear-gradient(135deg, #667eea, #764ba2);
   }
 
-  button:hover { transform: scale(.99); opacity: .95; }
+  button:active { transform: scale(.98); }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
 
   .cartera {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
   }
 
   .caja {
-    border-radius: 20px;
-    padding: 20px;
+    border-radius: 18px;
+    padding: 16px;
     color: white;
     box-shadow: 0 10px 25px rgba(0,0,0,.15);
-    transition: transform 0.2s;
   }
 
-  .caja:hover { transform: translateY(-3px); }
-
-  .caja h3 { font-size: 17px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .caja h3 { font-size: 15px; margin-bottom: 8px; }
 
   .caja .monto {
-    font-size: 26px;
+    font-size: 22px;
     font-weight: bold;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
+    word-break: break-word;
   }
 
-  .caja input {
-    width: 100%;
-    margin-bottom: 10px;
+  .caja input, .caja select {
+    margin-bottom: 8px;
     background: rgba(255,255,255,.95);
     color: #222;
   }
 
   .caja button {
-    width: 100%;
-    background: rgba(0,0,0,.25);
+    background: rgba(0,0,0,.28);
+    font-size: 14px;
+    padding: 11px;
   }
 
   .material { background: linear-gradient(135deg, #f6d365, #fda085); }
   .sueldo { background: linear-gradient(135deg, #43e97b, #38f9d7); }
   .ahorro { background: linear-gradient(135deg, #4facfe, #00f2fe); }
   .deudas { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+
+  .resumen {
+    margin-top: 14px;
+    display: grid;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: bold;
+  }
+
+  .resumen div {
+    background: #f8f9ff;
+    padding: 12px;
+    border-radius: 12px;
+  }
 
   .filtros {
     display: flex;
@@ -109,10 +140,11 @@
   }
 
   .filtros button {
-    flex: 1;
-    min-width: 100px;
+    flex: 1 1 auto;
+    min-width: 90px;
     background: #e9ecef;
     color: #222;
+    padding: 12px;
   }
 
   .filtros button.activo {
@@ -124,16 +156,16 @@
     background: #f8f9ff;
     border-left: 7px solid #667eea;
     border-radius: 16px;
-    padding: 18px;
+    padding: 16px;
     margin-bottom: 14px;
   }
 
-  .pedido h3 { margin-bottom: 6px; }
+  .pedido h3 { margin-bottom: 6px; word-break: break-word; }
 
   .precio {
     color: #28a745;
     font-weight: bold;
-    font-size: 20px;
+    font-size: 19px;
   }
 
   .fecha {
@@ -145,6 +177,16 @@
   .vencido {
     border-left-color: #dc3545;
     background: #fff0f0;
+  }
+
+  .hoy {
+    border-left-color: #ff0000;
+    background: #ffe5e5;
+  }
+
+  .manana {
+    border-left-color: #ff6b6b;
+    background: #fff5f5;
   }
 
   .terminado {
@@ -165,15 +207,20 @@
   }
 
   .botones button {
-    flex: 1;
-    min-width: 110px;
-    padding: 11px;
+    flex: 1 1 100%;
+    padding: 12px;
     font-size: 14px;
+  }
+
+  @media (min-width: 520px) {
+    .botones button { flex: 1 1 auto; }
   }
 
   .ok { background: linear-gradient(135deg, #43e97b, #38f9d7); }
   .proc { background: linear-gradient(135deg, #f6d365, #fda085); }
-  .delete { background: linear-gradient(135deg, #ff6b6b, #ee5a6f); }
+  .wa { background: linear-gradient(135deg, #25d366, #128c7e); }
+  .copy { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+  .menu { background: linear-gradient(135deg, #a18cd1, #764ba2); }
 
   .estado {
     display: inline-block;
@@ -188,33 +235,86 @@
   .e-proceso { background: #fff3cd; }
   .e-terminado { background: #d4edda; }
 
-  .total {
-    text-align: center;
-    font-size: 24px;
+  .cobro {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
     font-weight: bold;
-    margin-top: 12px;
-    color: #333;
+    margin-top: 6px;
+    background: #e7f3ff;
   }
+
+  .historial {
+    margin-top: 14px;
+    border-top: 1px dashed #ccc;
+    padding-top: 12px;
+  }
+
+  .mov {
+    background: #f8f9ff;
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+
+  .ingreso { border-left: 5px solid #28a745; }
+  .gasto { border-left: 5px solid #dc3545; }
+
+  .oculto { display: none; }
 </style>
 </head>
 <body>
   <div class="container">
     <h1>✨ Mis Pedidos + Cartera</h1>
 
+    <!-- NUEVO PEDIDO -->
     <div class="card">
       <h2>➕ Nuevo Pedido</h2>
 
       <form class="form" id="formPedido">
-        <input type="text" id="cliente" placeholder="Cliente" required>
-        <input type="text" id="trabajo" placeholder="Trabajo / Descripción" required>
-        <input type="number" id="cantidad" placeholder="Cantidad" required>
-        <input type="number" id="precio" placeholder="Precio total $" required>
-        <input type="date" id="fechaLimite" required>
+        <div>
+          <label for="cliente">Cliente</label>
+          <input type="text" id="cliente" placeholder="Ej: María" required>
+        </div>
+
+        <div>
+          <label for="trabajo">Trabajo / Descripción</label>
+          <input type="text" id="trabajo" placeholder="Ej: Banner 50x70" required>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label for="cantidad">Cantidad</label>
+            <input type="number" id="cantidad" placeholder="Ej: 5" required>
+          </div>
+          <div>
+            <label for="precio">Precio total $</label>
+            <input type="number" id="precio" placeholder="Ej: 25000" required>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label for="fechaLimite">Fecha límite</label>
+            <input type="date" id="fechaLimite" required>
+          </div>
+          <div>
+            <label for="cobro">Estado cobro</label>
+            <select id="cobro">
+              <option value="falta">Falta cobrar</option>
+              <option value="sena">Seña</option>
+              <option value="pagado">Pagado</option>
+            </select>
+          </div>
+        </div>
+
         <button type="submit">Agendar pedido</button>
       </form>
-      <div class="total" id="total"></div>
     </div>
 
+    <!-- CARTERA -->
     <div class="card">
       <h2>💰 Mi Cartera</h2>
 
@@ -222,36 +322,62 @@
         <div class="caja material">
           <h3>🧱 Material</h3>
           <div class="monto" id="montoMaterial">$0</div>
-          <input type="number" id="inputMaterial" placeholder="Nuevo monto">
-          <button onclick="establecerFondo('material')">✏️ Guardar</button>
+          <label for="inputMaterial">Concepto</label>
+          <input type="text" id="conceptoMaterial" placeholder="Ej: Compré vinilo">
+          <label for="inputMaterial">Monto</label>
+          <input type="number" id="inputMaterial" placeholder="Ej: 1500">
+          <button onclick="movimiento('material','ingreso')">+ Ingreso</button>
+          <button onclick="movimiento('material','gasto')">- Gasto</button>
         </div>
 
         <div class="caja sueldo">
           <h3>👷 Sueldo</h3>
           <div class="monto" id="montoSueldo">$0</div>
-          <input type="number" id="inputSueldo" placeholder="Nuevo monto">
-          <button onclick="establecerFondo('sueldo')">✏️ Guardar</button>
+          <label for="conceptoSueldo">Concepto</label>
+          <input type="text" id="conceptoSueldo" placeholder="Ej: Pago semana">
+          <label for="inputSueldo">Monto</label>
+          <input type="number" id="inputSueldo" placeholder="Ej: 5000">
+          <button onclick="movimiento('sueldo','ingreso')">+ Ingreso</button>
+          <button onclick="movimiento('sueldo','gasto')">- Gasto</button>
         </div>
 
         <div class="caja ahorro">
           <h3>🐷 Ahorro</h3>
           <div class="monto" id="montoAhorro">$0</div>
-          <input type="number" id="inputAhorro" placeholder="Nuevo monto">
-          <button onclick="establecerFondo('ahorro')">✏️ Guardar</button>
+          <label for="conceptoAhorro">Concepto</label>
+          <input type="text" id="conceptoAhorro" placeholder="Ej: Ahorro mes">
+          <label for="inputAhorro">Monto</label>
+          <input type="number" id="inputAhorro" placeholder="Ej: 2000">
+          <button onclick="movimiento('ahorro','ingreso')">+ Ingreso</button>
+          <button onclick="movimiento('ahorro','gasto')">- Gasto</button>
         </div>
 
         <div class="caja deudas">
           <h3>📉 Deudas</h3>
           <div class="monto" id="montoDeudas">$0</div>
-          <input type="number" id="inputDeudas" placeholder="Nuevo monto">
-          <button onclick="establecerFondo('deudas')">✏️ Guardar</button>
+          <label for="conceptoDeudas">Concepto</label>
+          <input type="text" id="conceptoDeudas" placeholder="Ej: Pagué proveedor">
+          <label for="inputDeudas">Monto</label>
+          <input type="number" id="inputDeudas" placeholder="Ej: 3000">
+          <button onclick="movimiento('deudas','ingreso')">+ Ingreso</button>
+          <button onclick="movimiento('deudas','gasto')">- Gasto</button>
         </div>
       </div>
 
-      <div class="total" id="totalCartera">Total cartera: $0</div>
-      <div class="total" id="totalTerminados" style="color: #28a745; font-size: 20px;">✅ Total terminado: $0</div>
+      <div class="resumen">
+        <div id="totalCartera">Total cartera: $0</div>
+        <div id="facturado">Facturado: $0</div>
+        <div id="cobrado">Cobrado: $0</div>
+        <div id="pendiente">Pendiente: $0</div>
+      </div>
+
+      <div class="historial">
+        <h3>📜 Historial</h3>
+        <div id="historial"></div>
+      </div>
     </div>
 
+    <!-- PEDIDOS -->
     <div class="card">
       <h2>📦 Pedidos</h2>
 
@@ -297,7 +423,7 @@
 
   const form = document.getElementById("formPedido");
   const lista = document.getElementById("lista");
-  const totalEl = document.getElementById("total");
+  const historialEl = document.getElementById("historial");
 
   let filtroActual = "todos";
   let todosPedidos = [];
@@ -306,7 +432,8 @@
     material: 0,
     sueldo: 0,
     ahorro: 0,
-    deudas: 0
+    deudas: 0,
+    historial: []
   };
 
   let cartera = { ...cajaDefault };
@@ -316,6 +443,7 @@
     const snap = await getDoc(carteraRef);
     if (snap.exists()) {
       cartera = { ...cajaDefault, ...snap.data() };
+      if (!cartera.historial) cartera.historial = [];
     } else {
       await setDoc(carteraRef, cartera);
     }
@@ -341,113 +469,90 @@
 
     document.getElementById("totalCartera").textContent =
       "Total cartera: $" + total.toLocaleString();
-  }
 
-  function getValorInput(tipo) {
-    const input = document.getElementById("input" + tipo.charAt(0).toUpperCase() + tipo.slice(1));
-    const valor = Number(input.value) || 0;
-    input.value = "";
-    return valor;
-  }
+    let facturado = 0;
+    let cobrado = 0;
+    let pendiente = 0;
 
-  window.establecerFondo = async function(tipo) {
-    const valor = getValorInput(tipo);
-    if (valor >= 0) {
-      cartera[tipo] = valor;
-      await guardarCartera();
-    }
-  };
+    todosPedidos.forEach(p => {
+      const precio = Number(p.precio) || 0;
+      facturado += precio;
 
-  function esVencido(fecha) {
-    const hoy = new Date().toISOString().split("T")[0];
-    return fecha < hoy;
-  }
-
-  function renderPedidos() {
-    lista.innerHTML = "";
-    let total = 0;
-    let totalTerminado = 0;
-
-    const pedidos = todosPedidos.filter(p => {
-      const estado = p.estado || "pendiente";
-      return filtroActual === "todos" || estado === filtroActual;
-    });
-
-    pedidos.forEach(p => {
-      total += Number(p.precio) || 0;
-      if ((p.estado || "pendiente") === "terminado") {
-        totalTerminado += Number(p.precio) || 0;
+      if (p.cobro === "pagado") {
+        cobrado += precio;
+      } else if (p.cobro === "sena") {
+        cobrado += Number(p.sena) || 0;
+        pendiente += precio - (Number(p.sena) || 0);
+      } else {
+        pendiente += precio;
       }
-      const estado = p.estado || "pendiente";
-      const div = document.createElement("div");
-      div.className = "pedido";
-      if (estado === "terminado") div.classList.add("terminado");
-      else if (estado === "proceso") div.classList.add("proceso");
-      else if (esVencido(p.fechaLimite)) div.classList.add("vencido");
-
-      div.innerHTML = `
-        <h3>${p.cliente}</h3>
-        <div>${p.trabajo}</div>
-        <div>Cantidad: ${p.cantidad || 1}</div>
-        <div class="precio">$ ${Number(p.precio).toLocaleString()}</div>
-        <div class="fecha">📅 Límite: ${p.fechaLimite}</div>
-        <div class="estado e-${estado}">
-          ${estado === "pendiente" ? "⏳ Pendiente" : estado === "proceso" ? "🔨 En proceso" : "✅ Terminado"}
-        </div>
-        <div class="botones">
-          <button class="proc" onclick="cambiarEstado('${p.id}', 'proceso')">En proceso</button>
-          <button class="ok" onclick="cambiarEstado('${p.id}', 'terminado')">Terminado</button>
-          <button class="delete" onclick="borrar('${p.id}')">Borrar</button>
-        </div>
-      `;
-      lista.appendChild(div);
     });
 
-    totalEl.textContent = "💰 Total: $" + total.toLocaleString();
-    document.getElementById("totalTerminados").textContent =
-      "✅ Total terminado: $" + totalTerminado.toLocaleString();
+    document.getElementById("facturado").textContent = "Facturado: $" + facturado.toLocaleString();
+    document.getElementById("cobrado").textContent = "Cobrado: $" + cobrado.toLocaleString();
+    document.getElementById("pendiente").textContent = "Pendiente: $" + pendiente.toLocaleString();
+
+    historialEl.innerHTML = "";
+    const hist = [...(cartera.historial || [])].reverse();
+
+    if (hist.length === 0) {
+      historialEl.innerHTML = "<div class='mov'>Sin movimientos</div>";
+    } else {
+      hist.forEach(m => {
+        const div = document.createElement("div");
+        div.className = "mov " + (m.tipo === "ingreso" ? "ingreso" : "gasto");
+        div.innerHTML = `
+          <strong>${m.tipo === "ingreso" ? "+ Ingreso" : "- Gasto"}</strong>
+          | ${m.caja} | $${Number(m.monto).toLocaleString()}<br>
+          ${m.concepto || "Sin concepto"}
+        `;
+        historialEl.appendChild(div);
+      });
+    }
   }
 
-  onSnapshot(collection(db, "pedidos"), (snapshot) => {
-    todosPedidos = [];
-    snapshot.forEach((d) => {
-      todosPedidos.push({ id: d.id, ...d.data() });
-    });
-    renderPedidos();
-  });
+  window.movimiento = async function(caja, tipo) {
+    const input = document.getElementById("input" + caja.charAt(0).toUpperCase() + caja.slice(1));
+    const conceptoEl = document.getElementById("concepto" + caja.charAt(0).toUpperCase() + caja.slice(1));
+    const valor = Number(input.value) || 0;
+    const concepto = conceptoEl.value.trim();
 
-  document.querySelectorAll(".filtros button").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".filtros button").forEach(b => b.classList.remove("activo"));
-      btn.classList.add("activo");
-      filtroActual = btn.dataset.filtro;
-      renderPedidos();
-    });
-  });
+    if (valor <= 0) return alert("Ingresá un monto");
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    await addDoc(collection(db, "pedidos"), {
-      cliente: cliente.value,
-      trabajo: trabajo.value,
-      cantidad: Number(cantidad.value),
-      precio: Number(precio.value),
-      fechaLimite: fechaLimite.value,
-      estado: "pendiente",
-      creado: new Date().toISOString()
-    });
-    form.reset();
-  });
+    if (tipo === "ingreso") {
+      cartera[caja] = Number(cartera[caja]) + valor;
+    } else {
+      cartera[caja] = Number(cartera[caja]) - valor;
+    }
 
-  window.cambiarEstado = async (id, estado) => {
-    await updateDoc(doc(db, "pedidos", id), { estado });
+    cartera.historial.push({
+      caja,
+      tipo,
+      monto: valor,
+      concepto,
+      fecha: new Date().toISOString()
+    });
+
+    input.value = "";
+    conceptoEl.value = "";
+
+    await guardarCartera();
   };
 
-  window.borrar = async (id) => {
-    await deleteDoc(doc(db, "pedidos", id));
-  };
+  function fechaHoy() {
+    return new Date().toISOString().split("T")[0];
+  }
 
-  cargarCartera();
-</script>
-</body>
-</html>
+  function sumarDias(fecha, dias) {
+    const d = new Date(fecha + "T00:00:00");
+    d.setDate(d.getDate() + dias);
+    return d.toISOString().split("T")[0];
+  }
+
+  function claseVencimiento(fecha) {
+    const hoy = fechaHoy();
+    const manana = sumarDias(hoy, 1);
+
+    if (fecha < hoy) return "vencido";
+    if (fecha === hoy) return "hoy";
+    if (
