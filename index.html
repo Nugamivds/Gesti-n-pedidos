@@ -279,7 +279,7 @@
         <div class="monto" id="montoMaterial">$0</div>
         <label for="inputMaterial">Nuevo monto</label>
         <input type="number" id="inputMaterial" placeholder="1500">
-        <button onclick="establecerFondo('material')">✏️ Guardar</button>
+        <button type="button" onclick="establecerFondo('material')">✏️ Guardar</button>
       </div>
 
       <div class="caja sueldo">
@@ -287,7 +287,7 @@
         <div class="monto" id="montoSueldo">$0</div>
         <label for="inputSueldo">Nuevo monto</label>
         <input type="number" id="inputSueldo" placeholder="5000">
-        <button onclick="establecerFondo('sueldo')">✏️ Guardar</button>
+        <button type="button" onclick="establecerFondo('sueldo')">✏️ Guardar</button>
       </div>
 
       <div class="caja ahorro">
@@ -295,7 +295,7 @@
         <div class="monto" id="montoAhorro">$0</div>
         <label for="inputAhorro">Nuevo monto</label>
         <input type="number" id="inputAhorro" placeholder="2000">
-        <button onclick="establecerFondo('ahorro')">✏️ Guardar</button>
+        <button type="button" onclick="establecerFondo('ahorro')">✏️ Guardar</button>
       </div>
 
       <div class="caja deudas">
@@ -303,7 +303,7 @@
         <div class="monto" id="montoDeudas">$0</div>
         <label for="inputDeudas">Nuevo monto</label>
         <input type="number" id="inputDeudas" placeholder="3000">
-        <button onclick="establecerFondo('deudas')">✏️ Guardar</button>
+        <button type="button" onclick="establecerFondo('deudas')">✏️ Guardar</button>
       </div>
     </div>
 
@@ -587,9 +587,4 @@
     renderPedidos();
     renderCartera();
   }, (error) => {
-    console.error(error);
-    mostrarMensaje("No conecta con Firebase");
-  });
-
-  // FILTROS
-  document.querySelectorAll
+   
