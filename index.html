@@ -244,7 +244,6 @@
 <div class="container">
   <h1>✨ Mis Pedidos + Cartera</h1>
 
-  <!-- NUEVO PEDIDO -->
   <div class="card">
     <h2>➕ Nuevo Pedido</h2>
 
@@ -289,7 +288,6 @@
     </form>
   </div>
 
-  <!-- CARTERA -->
   <div class="card">
     <h2>💰 Mi Cartera</h2>
 
@@ -352,7 +350,6 @@
     </div>
   </div>
 
-  <!-- PEDIDOS -->
   <div class="card">
     <h2>📦 Pedidos</h2>
 
@@ -474,9 +471,6 @@
 
       if (p.cobro === "pagado") {
         cobrado += precio;
-      } else if (p.cobro === "sena") {
-        cobrado += Number(p.sena) || 0;
-        pendiente += precio - (Number(p.sena) || 0);
       } else {
         pendiente += precio;
       }
@@ -554,4 +548,11 @@
   }
 
   function sumarDias(fecha, dias) {
-    const d = new Date(fecha
+    const d = new Date(fecha + "T00:00:00");
+    d.setDate(d.getDate() + dias);
+    return d.toISOString().split("T")[0];
+  }
+
+  function claseVencimiento(fecha) {
+    const hoy = fechaHoy();
+    const manana = sumarDias(h
